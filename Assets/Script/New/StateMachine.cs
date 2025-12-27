@@ -15,6 +15,12 @@ namespace HSM
         TransitionSequencer sequencer;
 
 
+        public StateMachine(State root)
+        {
+            rootState = root;
+            sequencer = new TransitionSequencer(this);
+        }
+
         public void Start()
         {
             if (isStarted) return;

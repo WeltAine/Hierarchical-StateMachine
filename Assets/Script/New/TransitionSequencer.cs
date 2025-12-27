@@ -5,8 +5,14 @@ namespace HSM
 {
     public class  TransitionSequencer
     {
-        
-        //查找公共祖先节点
+        private readonly StateMachine stateMachine;
+
+        public TransitionSequencer(StateMachine stateMachine)
+        {
+            this.stateMachine = stateMachine;
+        }
+
+        //鏌ユ壘鍏叡绁栧厛鑺傜偣
         public State Lca(State a, State b)
         {
             if (a == null || b == null) return null;
