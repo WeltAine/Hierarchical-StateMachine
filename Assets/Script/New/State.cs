@@ -11,7 +11,8 @@ namespace HSM
         State activeChild;
 
 
-        protected virtual State GetInitialState() => null;//默认叶子节点（无下一阶段）
+        //我突然注意到，我们可以把状态的迁移判定完全记录的状态类中，也就是两个Get方法内部都有对上下文的访问，来决定下一状态，这样完全让客户端（使用方）没有参与的余地
+        protected virtual State GetInitialState() => null;//默认叶子节点（无下一阶段）(这里也加入条件判定)
         protected virtual State GetTransition() => null;//默认孤立点。（使用时会讲切换条件写入其中）
 
         //生命周期钩子函数(虚函数，用于实际状态自定义行为)
@@ -29,8 +30,7 @@ namespace HSM
             this.parent.activeChild = this;
             this.OnEnter();
 
-            if(!stateMachine.isStarted)
-                this.GetInitialState()?.Enter();
+            this.GetInitialState()?.Enter();
         }
 
         //逆链递归更新
