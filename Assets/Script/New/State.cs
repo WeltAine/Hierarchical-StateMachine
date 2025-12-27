@@ -36,6 +36,14 @@ namespace HSM
         //逆链递归更新
         public void Update(float deltaTime) 
         {
+            State aim = this.GetTransition();//当前状态是否有想要转换的目标状态
+            if (aim != null)
+            {
+                stateMachine.ChangeState(this, aim);
+                return;
+            }
+
+            //没有要迁移的那就保持不变，继续更新
             activeChild?.Update(deltaTime);
             this.OnUpdate(deltaTime);
         }
