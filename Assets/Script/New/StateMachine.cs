@@ -11,7 +11,7 @@ namespace HSM
         public bool isStarted = false;
 
 
-        State rootState;
+        public State rootState;
         TransitionSequencer sequencer;
 
 

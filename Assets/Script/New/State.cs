@@ -6,15 +6,21 @@ namespace HSM
     public abstract class State {
         StateMachine stateMachine;
 
-        //层级结构相关字段
+        
+        #region 层级结构相关字段
         public readonly State parent;
         State activeChild;
+        #endregion
 
 
+        #region 状态判定方法
         //我突然注意到，我们可以把状态的迁移判定完全记录的状态类中，也就是两个Get方法内部都有对上下文的访问，来决定下一状态，这样完全让客户端（使用方）没有参与的余地
         protected virtual State GetInitialState() => null;//默认叶子节点（无下一阶段）(这里也加入条件判定)
         protected virtual State GetTransition() => null;//默认孤立点。（使用时会讲切换条件写入其中）
+        #endregion
 
+
+        #region 生命周期方法
         //生命周期钩子函数(虚函数，用于实际状态自定义行为)
         protected virtual void OnEnter() { }
 
@@ -55,10 +61,10 @@ namespace HSM
             this.OnExit();
             this.parent.activeChild = null;
         }
+        #endregion
 
-
-        //帮助方法
-
+        
+        #region 帮助方法
         //输出路径集合（和协程的返回类型不一样，但可能是因为都有MoveNext吧）
         public IEnumerable<State> PathToRoot()
         {
@@ -80,7 +86,7 @@ namespace HSM
             return leaf;
 
         }
-
+        #endregion
 
 
     }
