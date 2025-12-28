@@ -26,6 +26,21 @@ namespace HSM
         #endregion
 
 
+        private void Awake()
+        {
+            rb = gameObject.GetOrAddComponent<Rigidbody>();
+            rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
+            context.rb = rb;
+
+            //初始化树和状态机
+            Debug.LogError("初始化状态机");
+
+            var root = new PlayerRoot(null, null,context);//构建状态树
+            var builder = new StateMachineBuilder(root);
+            stateMachine = builder.Build();//构建状态机
+        }
+
         private void Update()
         {
             //目前只控制x轴
@@ -38,8 +53,9 @@ namespace HSM
             //if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1f;
 
             context.move.x = Mathf.Clamp(x, -1f, 1f);
+            context.isJumpPressed = Input.GetKeyDown(KeyCode.Space);
 
-            context.jumpPressed = Input.GetKeyDown(KeyCode.Space);
+            context.isGrounded = Physics.CheckSphere(groundCheck.position, checkRadius, groundLayer);
 
             stateMachine.Update(Time.deltaTime);
 
@@ -86,8 +102,8 @@ namespace HSM
     public class PlayerStateContext
     {
         public Vector3 move;
-        public bool grounded;//是否接地
-        public bool jumpPressed;
+        public bool isGrounded;//是否接地
+        public bool isJumpPressed;
 
         public Vector3 velocity;//速度(物理相关)
 
