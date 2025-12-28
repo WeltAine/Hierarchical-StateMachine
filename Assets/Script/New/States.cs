@@ -50,7 +50,18 @@ namespace HSM
 
         protected override State GetInitialState() => context.move.magnitude > 0.05f ? moveState : idelState;
 
-        protected override State GetTransition() => (context.isGrounded || !context.isJumpPressed) ? null : ((PlayerRoot)parent).airborneState;
+        protected override State GetTransition()
+        {
+            if (context.isJumpPressed)
+            {
+                context.velocity += Vector3.up * context.jumpSpeed;
+
+                return ((PlayerRoot)parent).airborneState;
+            }
+
+            return context.isGrounded ? null : ((PlayerRoot)parent).airborneState;
+
+        }
     }
 
 
@@ -65,6 +76,7 @@ namespace HSM
         protected override State GetInitialState() => null;
 
         protected override State GetTransition() => context.isGrounded ? ((PlayerRoot)parent).groundedState : null;
+
     }
     #endregion
 

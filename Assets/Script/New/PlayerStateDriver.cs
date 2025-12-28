@@ -70,9 +70,11 @@ namespace HSM
 
         private void FixedUpdate()
         {
-            var v = rb.linearVelocity;
-            v.x = context.velocity.x;
-            rb.linearVelocity = v;
+            //var v = rb.linearVelocity;
+            //v.x = context.velocity.x;
+            //rb.linearVelocity = v;
+
+            rb.linearVelocity = context.velocity;
 
             context.velocity = rb.linearVelocity;
         }
