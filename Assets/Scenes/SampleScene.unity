@@ -578,6 +578,7 @@ GameObject:
   - component: {fileID: 1383558356}
   - component: {fileID: 1383558355}
   - component: {fileID: 1383558359}
+  - component: {fileID: 1383558360}
   m_Layer: 11
   m_Name: Mode
   m_TagString: Untagged
@@ -684,25 +685,52 @@ MonoBehaviour:
   m_GameObject: {fileID: 1383558351}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c9314267bd073d469baeac1a15675ec, type: 3}
+  m_Script: {fileID: 11500000, guid: ed70c61ba9f1a01409ed6bc148680440, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ctx:
+  context:
     move: {x: 0, y: 0, z: 0}
+    isGrounded: 0
+    isJumpPressed: 0
     velocity: {x: 0, y: 0, z: 0}
-    grounded: 0
     moveSpeed: 6
     accel: 40
     jumpSpeed: 7
-    jumpPressed: 0
     anim: {fileID: 0}
     rb: {fileID: 0}
   groundCheck: {fileID: 645405949}
-  groundRadius: 0.2
-  groundMask:
+  checkRadius: 0.2
+  groundLayer:
     serializedVersion: 2
     m_Bits: 1
-  drawGizmos: 1
+  rb: {fileID: 0}
+--- !u!54 &1383558360
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383558351}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1596849279
 GameObject:
   m_ObjectHideFlags: 0
