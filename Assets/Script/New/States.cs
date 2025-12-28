@@ -95,18 +95,18 @@ namespace HSM
 
         protected override State GetInitialState() => null;
 
-        protected override State GetTransition() => context.move.magnitude <= 0.05f ? ((GroundedState)parent).idelState : null;
+        protected override State GetTransition() => new Vector2(context.move.x, context.move.z).magnitude <= 0.05f ? ((GroundedState)parent).idelState : null;
 
 
         protected override void OnUpdate(float deltaTime)
         {
             Vector3 targetHorizontalSpeed = context.move * context.moveSpeed;
 
-            Vector3 currentHorizontalspeed = new Vector3(context.velocity.x, 0f, context.velocity.z);
-            float t = deltaTime / ((targetHorizontalSpeed - currentHorizontalspeed).magnitude / context.accel);
+            Vector3 currentHorizontalSpeed = new Vector3(context.rb.linearVelocity.x, 0f, context.rb.linearVelocity.z);
+            float t = deltaTime / ((targetHorizontalSpeed - currentHorizontalSpeed).magnitude / context.accel);
             t = Mathf.Clamp(t, 0f, 1f);
 
-            context.velocity = Vector3.LerpUnclamped(currentHorizontalspeed, targetHorizontalSpeed, t) + context.velocity.y * Vector3.up;
+            context.velocity = Vector3.LerpUnclamped(currentHorizontalSpeed, targetHorizontalSpeed, t) + context.velocity.y * Vector3.up;
         }
     }
 

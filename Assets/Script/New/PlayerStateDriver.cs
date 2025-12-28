@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using ZLinq;
+using System.Linq;
 
 namespace HSM
 {
@@ -43,14 +44,16 @@ namespace HSM
 
         private void Update()
         {
+            context.velocity = rb.linearVelocity;
+
             //目前只控制x轴
             float x = 0f;
 
-            if(Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) x -= 1f;
-            if(Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) x += 1f;
+            //if(Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) x -= 1f;
+            //if(Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) x += 1f;
             //另一种写法
-            //if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x -= 1f;
-            //if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1f;
+            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x -= 1f;
+            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1f;
 
             context.move.x = Mathf.Clamp(x, -1f, 1f);
             context.isJumpPressed = Input.GetKeyDown(KeyCode.Space);
@@ -59,10 +62,10 @@ namespace HSM
 
             stateMachine.Update(Time.deltaTime);
 
-            var path = StatePath(stateMachine.rootState);
-            if(path != lastPath)
+            var path = StatePath(stateMachine.rootState.Leaf());
+            if (path != lastPath)
             {
-                Debug.LogWarning(path);
+                Debug.Log(path);
                 lastPath = path;
             }
 
@@ -76,6 +79,9 @@ namespace HSM
 
             rb.linearVelocity = context.velocity;
 
+            if(Mathf.Abs(rb.linearVelocity.x) < 2f)
+                Debug.LogWarning(rb.linearVelocity.x);
+
             context.velocity = rb.linearVelocity;
         }
 
@@ -83,7 +89,8 @@ namespace HSM
         #region 帮助方法
         static string StatePath(State s)
         {
-            return string.Join("->", s.PathToRoot().AsValueEnumerable().Reverse().Select(n => n.GetType().Name));
+            //return string.Join(" -> ", s.PathToRoot().AsValueEnumerable().Reverse().Select(n => n.GetType().Name));
+            return string.Join(" -> ", s.PathToRoot().Reverse().Select(n => n.GetType().Name));
         }
 
         private void OnDrawGizmosSelected()

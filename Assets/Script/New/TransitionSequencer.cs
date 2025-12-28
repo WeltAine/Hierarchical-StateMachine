@@ -15,17 +15,17 @@ namespace HSM
         //查找公共祖先节点
         public State Lca(State a, State b)
         {
-            if (a == null || b == null) return null;
+            if (a == null || b == null || a == b) return null;
 
 
             HashSet<State> set = new();
 
-            for(State tem = a; tem != null; tem = a.parent)
+            for(State tem = a; tem != null; tem = tem.parent)
             {
                 set.Add(tem);
             }
 
-            for(State tem = b; tem != null; tem = b.parent)
+            for(State tem = b; tem != null; tem = tem.parent)
             {
                 if (set.Contains(tem))
                 {

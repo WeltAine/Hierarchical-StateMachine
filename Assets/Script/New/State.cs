@@ -39,7 +39,6 @@ namespace HSM
         public void Enter()
         {
             if(parent != null) parent.activeChild = this;
-            this.parent.activeChild = this;
             this.OnEnter();
 
             this.GetInitialState()?.Enter();
@@ -65,7 +64,7 @@ namespace HSM
         {
             activeChild?.Exit();
             this.OnExit();
-            this.parent.activeChild = null;
+            if(this.parent != null) parent.activeChild = null;
         }
         #endregion
 
@@ -74,10 +73,11 @@ namespace HSM
         //输出路径集合（和协程的返回类型不一样，但可能是因为都有MoveNext吧）
         public IEnumerable<State> PathToRoot()
         {
-            for(State s = this; s != null; s = s.parent)
+            for (State s = this; s != null; s = s.parent)
             {
                 yield return s;
             }
+
         }
 
         //输出目前活跃的叶子节点
