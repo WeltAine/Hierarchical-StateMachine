@@ -13,6 +13,12 @@ namespace HSM
         #endregion
 
 
+        public State(StateMachine stateMachine, State parent = null)
+        {
+            this.stateMachine = stateMachine;
+            this.parent = parent;
+        }
+
         #region 状态判定方法
         //我突然注意到，我们可以把状态的迁移判定完全记录的状态类中，也就是两个Get方法内部都有对上下文的访问，来决定下一状态，这样完全让客户端（使用方）没有参与的余地
         protected virtual State GetInitialState() => null;//默认叶子节点（无下一阶段）(这里也加入条件判定)
