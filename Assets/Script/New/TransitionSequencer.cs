@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading;
 
 
 namespace HSM
@@ -11,6 +12,7 @@ namespace HSM
 
 
         ISequence currentSequence;
+        CancellationTokenSource cts = new CancellationTokenSource();
         Action nextPhase;
 
         (State from, State to)? pending; //待处理切换，只有这一个备用停车位，每当有新的待执行切换时都需要更新它，遗弃以前的
@@ -37,7 +39,15 @@ namespace HSM
         public void BeginTransition(State from, State to)
         {
             //退出序列
-            currentSequence = new NoopSequence();
+            //currentSequence = new NoopSequence();
+            //currentSequence.Start();
+
+            State lca = Lca(from, to);
+            List<State> exitChain = StatesToExit(from, lca);
+            List<State> enterChain = StatesToEnter(to, lca);
+            currentSequence = new SequentialSequence(GatherPhaseSteps(exitChain, true), cts.Token);
+            //currentSequence = new ParallelSequence(GatherPhaseSteps(exitChain, true), cts.Token);
+
             currentSequence.Start();
 
             nextPhase = () =>
@@ -46,8 +56,14 @@ namespace HSM
                 stateMachine.InternalChangeState(from, to);
 
                 //进入序列
-                currentSequence = new NoopSequence();
+                //currentSequence = new NoopSequence();
+                //currentSequence.Start();
+
+                currentSequence = new SequentialSequence(GatherPhaseSteps(enterChain, false), cts.Token);
+                //currentSequence = new ParallelSequence(GatherPhaseSteps(enterChain, false), cts.Token);
+
                 currentSequence.Start();
+
             };
         }
 
@@ -114,6 +130,59 @@ namespace HSM
             return null;
         }
 
+        //
+        public List<State> StatesToExit(State from, State lca)
+        {
+            List<State> states = new List<State>();
+
+            for(State s = from; s != lca; s = s.parent)
+            {
+                states.Add(s);
+            }
+
+            return states;
+        }
+
+        public List<State> StatesToEnter(State lca, State to)
+        {
+            Stack<State> stack = new Stack<State>();
+
+            for(State s = to; s != lca; s = s.parent)
+            {
+                stack.Push(s);
+            }
+
+            return new List<State>(stack);
+        }
+
+        public List<PhaseStep> GatherPhaseSteps(List<State> states, bool deactivate)
+        {
+            List<PhaseStep> steps = new List<PhaseStep>();
+
+            foreach (State state in states)
+            {
+                foreach(var activity in state.Activites)
+                {
+                    switch (deactivate)
+                    {
+                        case true:
+                            if (activity.Mode == ActivityMode.Active)
+                            {
+                                steps.Add(ct => activity.DeactivateAsync(ct));
+                            }
+                            break;
+                        case false:
+                            if (activity.Mode == ActivityMode.Inactive)
+                            {
+                                steps.Add(ct => activity.ActivateAsync(ct));
+                            }
+                            break;
+                    }
+                }
+            }
+
+            return steps;
+        }
     }
 
 }
