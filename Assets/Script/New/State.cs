@@ -12,6 +12,11 @@ namespace HSM
         State activeChild;
         #endregion
 
+        #region 异步活动
+        List<Activity> activities;
+        public IReadOnlyList<Activity> Activites => activities;
+        #endregion
+
 
         public State(StateMachine stateMachine, State parent = null)
         {

@@ -70,5 +70,7 @@ namespace HSM
             await Task.CompletedTask;
         }
     }
+
+    public delegate Task PhaseStep(CancellationToken ct);//自定义函数指针类型
 }
 

@@ -1,3 +1,8 @@
+using NUnit.Framework;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace HSM
@@ -28,6 +33,90 @@ namespace HSM
 
         public bool Update()
         {
+            return IsDone;
+        }
+    }
+
+
+    public class SequentialSequence : ISequence
+    {
+        List<PhaseStep> steps;
+        int index = -1;
+        Task currentTask;
+        CancellationToken token;
+
+        public bool IsDone { get; private set; }
+
+        public void Start()
+        {
+            if (steps?.Count == null || steps == null)
+            {
+                IsDone = true;
+                return;
+            }
+
+            IsDone = false;
+            Next();
+        }
+
+        public bool Update()
+        {
+            if (currentTask.IsCompleted || currentTask == null) 
+                IsDone = !Next();
+            return IsDone;
+        }
+
+        private bool Next()
+        {
+            index++;
+
+            if(index < steps.Count)
+            {
+                currentTask = steps[index](token);
+                return true;
+            }
+            else
+            {
+                index = -1;
+                currentTask = null;
+
+                return false;
+            }
+        }
+    }
+
+    public class ParallelSequence : ISequence
+    {
+        List<PhaseStep> steps;
+        List<Task> currentTasks;
+        CancellationToken token;
+
+        public bool IsDone { get; private set; }
+
+        public void Start()
+        {
+            if (steps?.Count == 0 || steps == null)
+            {
+                IsDone = true;
+                return;
+            }
+
+            IsDone = false;
+            currentTasks = new List<Task>();
+
+            foreach (var step in steps)
+            {
+                currentTasks.Add(step(token));
+            }
+        }
+
+        public bool Update()
+        {
+            if(currentTasks.TrueForAll(task => task.IsCompleted) || currentTasks == null)
+            {
+                IsDone = true;
+            }
+
             return IsDone;
         }
     }
