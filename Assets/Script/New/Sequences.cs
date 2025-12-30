@@ -45,6 +45,13 @@ namespace HSM
         Task currentTask;
         CancellationToken token;
 
+
+        public SequentialSequence(List<PhaseStep> steps, CancellationToken token)
+        {
+            this.steps = steps;
+            this.token = token;
+        }
+
         public bool IsDone { get; private set; }
 
         public void Start()
@@ -90,6 +97,12 @@ namespace HSM
         List<PhaseStep> steps;
         List<Task> currentTasks;
         CancellationToken token;
+
+        public ParallelSequence(List<PhaseStep> steps, CancellationToken token)
+        {
+            this.steps = steps;
+            this.token = token;
+        }
 
         public bool IsDone { get; private set; }
 
