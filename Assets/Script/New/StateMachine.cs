@@ -34,10 +34,22 @@ namespace HSM
         {
             if (!isStarted) Start();
 
+            if (sequencer.UpdateSqeuence(deltaTime))
+                return;
+
             rootState?.Update(deltaTime);
         }
 
+
         public void ChangeState(State from, State to)
+        {
+            if (from == to || from == null || to == null) return;
+
+            sequencer.RequestTransition(from, to);
+
+        }
+
+        internal void InternalChangeState(State from, State to)
         {
 
             if (from == to || from == null || to == null) return;

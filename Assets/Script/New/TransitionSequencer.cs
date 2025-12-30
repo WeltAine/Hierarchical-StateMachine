@@ -20,6 +20,19 @@ namespace HSM
             this.stateMachine = stateMachine;
         }
 
+        public void RequestTransition(State from, State to)
+        {
+            if (from == null || to == null || from == to) return;
+
+            if(currentSequence != null)
+            {
+                pending = (from, to);//在有序列被执行时，新的待切换请求会覆旧的待切换的请求（保证玩家是在玩游戏而不是想导演一样指挥演员的一系列动作）
+            }
+            else
+            {
+                BeginTransition(from, to);
+            }
+        }
 
         public void BeginTransition(State from, State to)
         {
@@ -30,7 +43,7 @@ namespace HSM
             nextPhase = () =>
             {
                 //切换状态机状态
-                stateMachine.ChangeState(from, to);
+                stateMachine.InternalChangeState(from, to);
 
                 //进入序列
                 currentSequence = new NoopSequence();
