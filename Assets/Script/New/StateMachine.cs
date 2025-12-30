@@ -34,7 +34,7 @@ namespace HSM
         {
             if (!isStarted) Start();
 
-            if (sequencer.UpdateSqeuence(deltaTime))
+            if (!sequencer.UpdateSqeuence(deltaTime))
                 return;
 
             rootState?.Update(deltaTime);
