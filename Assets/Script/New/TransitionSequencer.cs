@@ -44,7 +44,7 @@ namespace HSM
 
             State lca = Lca(from, to);
             List<State> exitChain = StatesToExit(from, lca);
-            List<State> enterChain = StatesToEnter(to, lca);
+            List<State> enterChain = StatesToEnter(lca, to);
             currentSequence = new SequentialSequence(GatherPhaseSteps(exitChain, true), cts.Token);
             //currentSequence = new ParallelSequence(GatherPhaseSteps(exitChain, true), cts.Token);
 
@@ -161,6 +161,7 @@ namespace HSM
 
             foreach (State state in states)
             {
+                if (state.Activites == null) continue;
                 foreach(var activity in state.Activites)
                 {
                     switch (deactivate)

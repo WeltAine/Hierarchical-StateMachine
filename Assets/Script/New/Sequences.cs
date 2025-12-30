@@ -56,7 +56,7 @@ namespace HSM
 
         public void Start()
         {
-            if (steps?.Count == null || steps == null)
+            if (steps?.Count == 0 || steps == null)
             {
                 IsDone = true;
                 return;
@@ -68,6 +68,8 @@ namespace HSM
 
         public bool Update()
         {
+            if (IsDone) return IsDone;//currentTask可能为null
+
             if (currentTask.IsCompleted || currentTask == null) 
                 IsDone = !Next();
             return IsDone;
@@ -125,7 +127,10 @@ namespace HSM
 
         public bool Update()
         {
-            if(currentTasks.TrueForAll(task => task.IsCompleted) || currentTasks == null)
+            if (IsDone) return IsDone;//currentTasks可能为null
+
+
+            if (currentTasks.TrueForAll(task => task.IsCompleted) || currentTasks == null)
             {
                 IsDone = true;
             }
